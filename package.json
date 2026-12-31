@@ -1,0 +1,19 @@
+{
+  "name": "upload-multiple-artifacts-github-actions",
+  "version": "1.0.0",
+  "description": "GitHub Actions for uploading multiple independently downloadable artifacts from a directory or Moon workspace",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "bundle": "esbuild src/directory-action.mjs --bundle --platform=node --target=node24 --format=cjs --outfile=dist/directory/index.cjs && esbuild src/moon-action.mjs --bundle --platform=node --target=node24 --format=cjs --outfile=dist/moon/index.cjs"
+  },
+  "dependencies": {
+    "@actions/artifact": "6.3.1",
+    "@actions/core": "^3.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

@@ -1,0 +1,33 @@
+name: 'Upload Multiple Artifacts (Moon)'
+description: 'Discover Moon task outputs dynamically and upload each project as an independent GitHub Actions artifact.'
+inputs:
+  layer:
+    description: 'Moon project layer filter (--layer). Leave empty to query all layers.'
+    required: false
+    default: 'application'
+  task:
+    description: 'Exact Moon task ID whose outputs should be uploaded.'
+    required: false
+    default: 'build'
+  working-directory:
+    description: 'Workspace directory resolved against GITHUB_WORKSPACE (or current working directory).'
+    required: false
+    default: '.'
+  retention-days:
+    description: 'Duration in days (1-90) after which artifacts expire. Leave empty to use the repository default.'
+    required: false
+    default: ''
+  include-hidden-files:
+    description: 'Include dot-prefixed files and directories inside output directories.'
+    required: false
+    default: 'true'
+  if-no-files-found:
+    description: 'Behavior when zero artifacts are discovered across the workspace: error, warn, or ignore.'
+    required: false
+    default: 'error'
+outputs:
+  artifacts:
+    description: 'JSON array of uploaded artifacts: [{ "name", "id", "size" }].'
+runs:
+  using: 'node24'
+  main: '../dist/moon/index.cjs'

@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run unit and bundle smoke tests
+        run: npm test
+
+      - name: Verify dist bundles are up to date
+        run: npm run bundle && git diff --exit-code dist/
+
+      - name: Prepare live self-test fixtures
+        run: |
+          rm -rf /tmp/self-test-artifacts
+          mkdir -p /tmp/self-test-artifacts/bundle
+          printf 'hello world\n' > /tmp/self-test-artifacts/hello.txt
+          printf '<h1>hello</h1>\n' > /tmp/self-test-artifacts/bundle/index.html
+
+      - name: Live self-test root action
+        id: upload
+        uses: ./
+        with:
+          path: /tmp/self-test-artifacts
+          retention-days: 1
+
+      - name: Verify uploaded artifacts output
+        env:
+          ARTIFACTS_JSON: ${{ steps.upload.outputs.artifacts }}
+        run: |
+          node -e '
+            const items = JSON.parse(process.env.ARTIFACTS_JSON);
+            const names = items.map((i) => i.name).sort();
+            if (JSON.stringify(names) !== JSON.stringify(["bundle", "hello.txt"])) {
+              throw new Error(`Unexpected artifacts: ${process.env.ARTIFACTS_JSON}`);
+            }
+            for (const item of items) {
+              if (!item.id || !item.size) {
+                throw new Error(`Missing id/size in ${JSON.stringify(item)}`);
+              }
+            }
+            console.log("Verified live upload output:", process.env.ARTIFACTS_JSON);
+          '

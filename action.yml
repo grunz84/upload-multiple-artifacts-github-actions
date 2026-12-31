@@ -1,0 +1,24 @@
+name: 'Upload Multiple Artifacts'
+description: 'Upload each immediate child file and subdirectory of a directory as an independent GitHub Actions artifact.'
+inputs:
+  path:
+    description: 'Directory whose immediate child files and subdirectories are each uploaded as an independent artifact named after the entry.'
+    required: true
+  retention-days:
+    description: 'Duration in days (1-90) after which artifacts expire. Leave empty to use the repository default.'
+    required: false
+    default: ''
+  include-hidden-files:
+    description: 'Include dot-prefixed entries and nested hidden files.'
+    required: false
+    default: 'false'
+  if-no-files-found:
+    description: 'Behavior when path is missing or contains zero eligible entries: error, warn, or ignore.'
+    required: false
+    default: 'error'
+outputs:
+  artifacts:
+    description: 'JSON array of uploaded artifacts: [{ "name", "id", "size" }].'
+runs:
+  using: 'node24'
+  main: 'dist/directory/index.cjs'
